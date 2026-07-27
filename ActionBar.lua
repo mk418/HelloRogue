@@ -43,17 +43,134 @@ local function pulseBorder(button)
     return frame
 end
 
-local function setHard(button, enabled)
-    if enabled and not button.hardOn then
-        button.hardOn, button.hard._time = true, 0
-        button.hard:SetScript("OnUpdate", function(self, elapsed)
-            self._time = self._time + elapsed
-            self:SetAlpha(0.55 + 0.45 * math.abs(math.sin(self._time * 5)))
-        end)
-        button.hard:Show()
-    elseif not enabled and button.hardOn then
-        button.hardOn = false; button.hard:SetScript("OnUpdate", nil); button.hard:Hide()
+local function showFallback(button)
+    if button.hard:IsShown() then return end
+    button.hard._time = 0
+    button.hard:SetScript("OnUpdate", function(self, elapsed)
+        self._time = self._time + elapsed
+        self:SetAlpha(0.55 + 0.45 * math.abs(math.sin(self._time * 5)))
+    end)
+    button.hard:Show()
+end
+
+local function hideFallback(button)
+    button.hard:SetScript("OnUpdate", nil)
+    button.hard:Hide()
+end
+
+-- Match HelloWarrior's recommendation-glow path exactly: use an addon-owned
+-- ActionButtonSpellAlertTemplate on current Era, Blizzard's pooled overlay on
+-- older clients, and our pulsing border only as the final fallback.
+local SQUARE_KEY = "_hrSavedVertex"
+
+local function forEachSquareRegion(overlay, handler)
+    if not overlay or not overlay.GetRegions then return end
+    for _, region in ipairs({ overlay:GetRegions() }) do
+        if region.GetTexture then
+            local texture = region:GetTexture()
+            if type(texture) == "string" then
+                local lower = texture:lower()
+                if lower:find("spellactivationoverlay", 1, true)
+                    and not lower:find("ants", 1, true) then
+                    handler(region)
+                end
+            end
+        end
     end
+end
+
+local function suppressOverlaySquare(overlay)
+    forEachSquareRegion(overlay, function(region)
+        if not region[SQUARE_KEY] then
+            local red, green, blue, alpha = region:GetVertexColor()
+            region[SQUARE_KEY] = { red or 1, green or 1, blue or 1, alpha or 1 }
+        end
+        region:SetVertexColor(1, 1, 1, 0)
+    end)
+end
+
+local function restoreOverlaySquare(overlay)
+    forEachSquareRegion(overlay, function(region)
+        local saved = region[SQUARE_KEY]
+        if saved then
+            region:SetVertexColor(saved[1], saved[2], saved[3], saved[4])
+            region[SQUARE_KEY] = nil
+        end
+    end)
+end
+
+local function releaseOverlay(button)
+    local overlay = button.overlay
+    if not overlay then return end
+    pcall(restoreOverlaySquare, overlay)
+    if overlay.animIn and overlay.animIn:IsPlaying() then overlay.animIn:Stop() end
+    if overlay.animOut and overlay.animOut:IsPlaying() then overlay.animOut:Stop() end
+    if ActionButton_OverlayGlowAnimOutFinished and overlay.animOut then
+        pcall(ActionButton_OverlayGlowAnimOutFinished, overlay.animOut)
+    else
+        overlay:Hide()
+        button.overlay = nil
+    end
+end
+
+local function acquireSpellAlert(button)
+    if not button.hrSpellAlert then
+        local alert = CreateFrame("Frame", nil, button, "ActionButtonSpellAlertTemplate")
+        local width, height = button:GetSize()
+        alert:SetSize(width * 1.4, height * 1.4)
+        alert:SetPoint("CENTER", button, "CENTER", 0, 0)
+        button.hrSpellAlert = alert
+    end
+    return button.hrSpellAlert
+end
+
+local function showSpellAlert(button)
+    local alert = acquireSpellAlert(button)
+    alert:Show()
+    alert.playingAnimation = true
+    alert.ProcStartAnim:Play()
+end
+
+local function hideSpellAlert(button)
+    local alert = button.hrSpellAlert
+    if not alert then return end
+    alert:Hide()
+    alert.ProcStartAnim:Stop()
+    alert.playingAnimation = false
+end
+
+local function showHardGlow(button)
+    if button.hardGlowOn == "overlay" and not button.overlay then button.hardGlowOn = nil end
+    if button.hardGlowOn then return end
+    if ActionButtonSpellAlertMixin then
+        if pcall(showSpellAlert, button) then
+            button.hardGlowOn = "alert"
+            return
+        end
+        pcall(hideSpellAlert, button)
+    elseif ActionButton_ShowOverlayGlow then
+        local ok = pcall(ActionButton_ShowOverlayGlow, button)
+        if ok and button.overlay then
+            suppressOverlaySquare(button.overlay)
+            button.hardGlowOn = "overlay"
+            return
+        end
+        releaseOverlay(button)
+    end
+    showFallback(button)
+    button.hardGlowOn = "fallback"
+end
+
+local function hideHardGlow(button)
+    if not button.hardGlowOn and not button.overlay then return end
+    if button.hardGlowOn == "alert" then pcall(hideSpellAlert, button) end
+    if button.hardGlowOn == "fallback" then hideFallback(button) end
+    releaseOverlay(button)
+    button.hardGlowOn = nil
+end
+
+local function setHard(button, enabled)
+    if enabled and button:IsVisible() then showHardGlow(button) else hideHardGlow(button) end
 end
 
 local function createButton(parent, suffix)
@@ -289,11 +406,8 @@ local function updateButton(button, result)
         button.count:SetText(itemID and GetItemCount(itemID) or 0); button.count:Show()
         button.subtext:SetText(hasEnchant and seconds > 0 and (("%dm"):format(math.ceil(seconds / 60))) or ability.hand:upper())
         button.icon:SetVertexColor(itemID and 1 or 0.4, itemID and 1 or 0.4, itemID and 1 or 0.4)
-        -- Coatings are maintenance actions rather than rotation picks. Use the
-        -- familiar animated sparkle cue when one is missing/expiring, without
-        -- also drawing the recommendation ring around the button.
-        setHard(button, false)
-        ns:SetShine(button, hard, 1, 0.82, 0.15)
+        setHard(button, hard)
+        ns:SetShine(button, false)
         return
     end
     setHard(button, hard)
