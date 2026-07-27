@@ -85,9 +85,9 @@ end
 
 function H:PreferredBuilder(mode)
     if mode == "subtlety" and GetSpellInfo("Hemorrhage") then return "Hemorrhage" end
-    local link = GetInventoryItemLink("player", 16)
-    local subtype = link and select(7, GetItemInfo(link))
-    if subtype == "Daggers" and GetSpellInfo("Backstab") then return "Backstab" end
+    -- Classic Era exposes no reliable behind-target check. Backstab remains on
+    -- the grid for manual use, but recommending it from weapon type alone
+    -- produces a false cue whenever the Rogue is in front of the target.
     return "Sinister Strike"
 end
 

@@ -115,7 +115,8 @@ for _, name in ipairs({
 
 state.talents = { 0, 20, 0 }
 state.mainSubtype = "Daggers"
-expect(ns.Helper:PreferredBuilder("combat") == "Backstab", "a main-hand dagger should prefer Backstab")
+expect(ns.Helper:PreferredBuilder("combat") == "Sinister Strike",
+    "Combat should not recommend positional Backstab without a behind-target API")
 state.mainSubtype = "Swords"
 expect(ns.Helper:PreferredBuilder("combat") == "Sinister Strike", "a sword should prefer Sinister Strike")
 expect(ns.Helper:PreferredBuilder("subtlety") == "Hemorrhage", "Subtlety should prefer learned Hemorrhage")

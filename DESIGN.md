@@ -20,7 +20,7 @@ The practical leveling/dungeon priority is:
 2. Slice and Dice at two or more points when missing/within three seconds and the target is above 35% health.
 3. Rupture at four or more points when missing/within three seconds and the target is above 40% health.
 4. Eviscerate at four or more points when the target is low or Rupture is healthy.
-5. Hemorrhage for Subtlety, otherwise Backstab with a main-hand dagger, otherwise Sinister Strike.
+5. Hemorrhage for Subtlety, otherwise Sinister Strike. Backstab stays available but is never selected automatically because Classic Era has no reliable behind-target query.
 
 Kick is an independent hard interrupt cue; Gouge is used only when Kick is unavailable. Cold Blood, Blade Flurry, Adrenaline Rush, and Preparation are soft independent cues and never replace the recommended GCD. Expose Armor and situational controls are intentionally not automated recommendations.
 

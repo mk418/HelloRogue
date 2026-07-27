@@ -24,7 +24,7 @@ HelloRogue never casts automatically. Every action comes from a secure button yo
 
 ## Recommendation defaults
 
-The normal priority is Riposte, refresh Slice and Dice at two or more combo points, apply/refresh Rupture at four or more points on healthy targets, Eviscerate once maintenance is satisfied or the target is low, then build. Subtlety prefers Hemorrhage when learned; a main-hand dagger prefers Backstab; other weapons use Sinister Strike. Kick alerts independently during an interruptible cast, with Gouge as the available fallback.
+The normal priority is Riposte, refresh Slice and Dice at two or more combo points, apply/refresh Rupture at four or more points on healthy targets, Eviscerate once maintenance is satisfied or the target is low, then build. Subtlety prefers Hemorrhage when learned; other builds recommend Sinister Strike. Backstab remains available for manual use because Classic Era cannot reliably report whether you are behind the target. Kick alerts independently during an interruptible cast, with Gouge as the available fallback.
 
 Expose Armor and control/cooldown buttons remain available but do not displace the default damage recommendation.
 
@@ -32,7 +32,7 @@ Expose Armor and control/cooldown buttons remain available but do not displace t
 
 - Classic Era only; other game versions are unsupported.
 - English spell, talent, item, and aura names are used in this release.
-- The Classic API cannot reliably determine whether you are behind a target. Backstab and Ambush recommendations may require their adjacent positional fallback.
+- The Classic API cannot reliably determine whether you are behind a target. HelloRogue therefore does not automatically recommend Backstab; positional attacks remain available for manual use.
 - Temporary-enchant APIs expose presence and remaining duration, not a reliable coating identity. Applying a configured coating replaces the existing one; HelloRogue does not guess poison immunity.
 - Weapon Stone chooses sharpening stones for blades and weightstones for maces. Unsupported weapon types show no usable stone.
 - Purely additive except for the optional player cast-bar replacement; Blizzard and third-party action bars are otherwise untouched.
