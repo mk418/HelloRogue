@@ -1,0 +1,12 @@
+package-as: HelloRogue
+
+ignore:
+    - .gitignore
+    - .pkgmeta
+    - .github
+    - DESIGN.md
+    - README.md
+    - Tests
+    - HelloRogue.png
+
+enable-nolib-creation: yes

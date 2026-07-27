@@ -1,0 +1,28 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Verify tag matches TOC version
+        run: |
+          toc_version=$(sed -n 's/^## Version:[[:space:]]*//p' HelloRogue.toc | tr -d '[:space:]')
+          tag_version="${GITHUB_REF_NAME#v}"
+          test -n "$toc_version"
+          test "$toc_version" = "$tag_version"
+      - name: Package and release
+        uses: BigWigsMods/packager@v2
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}

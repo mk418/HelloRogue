@@ -1,0 +1,9 @@
+# macOS Finder metadata.
+.DS_Store
+
+# Local agent/session scratch.
+.claude/
+
+# Generated release artifacts.
+CHANGELOG.md
+*.zip
