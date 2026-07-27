@@ -289,7 +289,12 @@ local function updateButton(button, result)
         button.count:SetText(itemID and GetItemCount(itemID) or 0); button.count:Show()
         button.subtext:SetText(hasEnchant and seconds > 0 and (("%dm"):format(math.ceil(seconds / 60))) or ability.hand:upper())
         button.icon:SetVertexColor(itemID and 1 or 0.4, itemID and 1 or 0.4, itemID and 1 or 0.4)
-        setHard(button, hard); ns:SetShine(button, false); return
+        -- Coatings are maintenance actions rather than rotation picks. Use the
+        -- familiar animated sparkle cue when one is missing/expiring, without
+        -- also drawing the recommendation ring around the button.
+        setHard(button, false)
+        ns:SetShine(button, hard, 1, 0.82, 0.15)
+        return
     end
     setHard(button, hard)
     ns:SetShine(button, result and result.soft, 0.55, 0.4, 0.9)
