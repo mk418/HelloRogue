@@ -3,6 +3,7 @@
 ## Notes: Lean, opinionated ability manager for Rogue
 ## Author: Drikk
 ## Version: 0.1.0
+## X-Curse-Project-ID: 1627937
 ## SavedVariables: HelloRogueDB
 ## SavedVariablesPerCharacter: HelloRogueCharDB
 ## IconTexture: Interface\AddOns\HelloRogue\Icon.png
