@@ -35,6 +35,6 @@ Expose Armor and control/cooldown buttons remain available but do not displace t
 - The Classic API cannot reliably determine whether you are behind a target. HelloRogue therefore does not automatically recommend Backstab; positional attacks remain available for manual use.
 - Temporary-enchant APIs expose presence and remaining duration, not a reliable coating identity. Applying a configured coating replaces the existing one; HelloRogue does not guess poison immunity.
 - Weapon Stone chooses sharpening stones for blades and weightstones for maces. Unsupported weapon types show no usable stone.
-- Purely additive except for the optional player cast-bar replacement; Blizzard and third-party action bars are otherwise untouched.
+- Standalone, Blizzard and third-party action bars remain untouched except for the optional player cast-bar replacement. With HelloUI enabled, HelloUI suppresses central bars 1-3 while this cluster is visible and places an untouched cluster in their bottom-centre space.
 
 Released under the [MIT License](LICENSE).

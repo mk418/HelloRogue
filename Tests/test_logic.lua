@@ -165,4 +165,38 @@ combatEvent[21] = true
 swingHandler()
 expect(offStarts == 1, "off-hand damage should restart the off-hand timer")
 
+-- Optional HelloUI integration supplies the replacement anchor without
+-- taking ownership of a saved drag position.
+UIParent = {}
+local clusterPoint, registration
+local cluster = {
+    ClearAllPoints = function() clusterPoint = nil end,
+    SetPoint = function(_, ...) clusterPoint = { ... } end,
+}
+ns.ActionBar.container = cluster
+HelloRogueCharDB.position = nil
+HelloUIClassBarAPI = {
+    Register = function(addonName, frame, callback)
+        registration = { addonName = addonName, frame = frame, callback = callback }
+        callback(true)
+        return true
+    end,
+    GetAnchor = function() return "BOTTOM", "MainActionBar", "BOTTOM", 0, 0 end,
+}
+expect(ns.ActionBar:RegisterHelloUI(), "HelloUI registration should succeed")
+expect(registration.addonName == "HelloRogue" and registration.frame == cluster,
+    "registration should identify HelloRogue and its cluster")
+expect(clusterPoint[1] == "BOTTOM" and clusterPoint[2] == "MainActionBar",
+    "an untouched cluster should use HelloUI's action-bar anchor")
+
+HelloRogueCharDB.position = { point = "TOP", relativePoint = "TOP", x = 12, y = -34 }
+ns.ActionBar:UpdatePosition()
+expect(clusterPoint[1] == "TOP" and clusterPoint[2] == UIParent and clusterPoint[4] == 12,
+    "a saved position should remain player-owned")
+
+HelloRogueCharDB.position = nil
+registration.callback(false)
+expect(clusterPoint[1] == "CENTER" and clusterPoint[2] == UIParent and clusterPoint[5] == -160,
+    "disabling HelloUI should restore the standalone default")
+
 print("HelloRogue logic tests passed")

@@ -1,4 +1,4 @@
-local _, ns = ...
+local ADDON_NAME, ns = ...
 ns.ActionBar = {}
 local AB = ns.ActionBar
 
@@ -324,6 +324,7 @@ function AB:Build()
     self:ApplyState(IsStealthed() and "stealth" or "combat")
     ns.CastBar:Build(container)
     self.ticker = C_Timer.NewTicker(0.1, function() AB:Tick() end)
+    self:RegisterHelloUI()
 end
 
 function AB:ApplyState(state)
@@ -372,7 +373,20 @@ end
 function AB:UpdatePosition()
     self.container:ClearAllPoints(); local position = HelloRogueCharDB.position
     if position then self.container:SetPoint(position.point, UIParent, position.relativePoint, position.x, position.y)
+    elseif self.helloUIIntegrated and HelloUIClassBarAPI and HelloUIClassBarAPI.GetAnchor then
+        local point, relativeTo, relativePoint, x, y = HelloUIClassBarAPI.GetAnchor()
+        if point then self.container:SetPoint(point, relativeTo, relativePoint, x, y)
+        else self.container:SetPoint("CENTER", UIParent, "CENTER", 0, -160) end
     else self.container:SetPoint("CENTER", UIParent, "CENTER", 0, -160) end
+end
+function AB:RegisterHelloUI()
+    local api = HelloUIClassBarAPI
+    if not (api and api.Register and self.container) then return false end
+
+    return api.Register(ADDON_NAME, self.container, function(integrated)
+        self.helloUIIntegrated = integrated and true or false
+        if not HelloRogueCharDB.position then self:UpdatePosition() end
+    end)
 end
 function AB:ResetPosition()
     if InCombatLockdown() then print("|cffffd100HelloRogue|r can't move the bars in combat."); return end

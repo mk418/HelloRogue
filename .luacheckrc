@@ -13,6 +13,7 @@ read_globals = {
     "_G", "CreateFrame", "UIParent", "GameTooltip", "GameTooltip_Hide", "Settings", "ReloadUI",
     "RegisterStateDriver", "UnregisterStateDriver", "InCombatLockdown", "print", "C_Timer", "C_Spell",
     "C_UnitAuras", "Enum", "SetOverrideBindingClick", "ClearOverrideBindings", "GetMouseFocus",
+    "HelloUIClassBarAPI",
     "GetMouseFoci", "IsShiftKeyDown", "IsControlKeyDown", "IsAltKeyDown", "AutoCastShine_AutoCastStart",
     "AutoCastShine_AutoCastStop", "AutoCastOverlayMixin", "ActionButtonSpellAlertMixin",
     "ActionButton_ShowOverlayGlow", "ActionButton_OverlayGlowAnimOutFinished",

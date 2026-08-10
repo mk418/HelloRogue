@@ -36,4 +36,9 @@ Coating choices are stored per hand and per character. Item-ID catalogs are orde
 - `Abilities.lua`, `SpecIndicator.lua`, and `Helper.lua` define layouts and recommendation state.
 - `ActionBar.lua`, `Coatings.lua`, `SwingTimer.lua`, and `CastBar.lua` provide secure actions and telemetry.
 
+HelloRogue remains additive when used alone. With HelloUI present it registers
+the combat cluster; HelloUI owns the optional suppression of central bars 1-3
+and supplies their bottom anchor. Existing dragged positions remain untouched,
+and hiding the cluster or disabling HelloUI restores the configured stock bars.
+
 Plain-Lua tests cover deterministic logic. Secure state, restricted execution, temporary-enchant application, and Blizzard cast-bar ownership require an in-client Classic Era smoke test.
