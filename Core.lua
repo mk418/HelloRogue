@@ -136,7 +136,7 @@ SlashCmdList.HELLOROGUE = function(message)
         elseif argument == "reset" then ns.Keybinds:ResetDefaults()
         else ns.Keybinds:ToggleMode() end
     elseif command == "coat" and ns.enabled then
-        local hand, coating = argument:match("^(mh|oh)%s+(%S+)$")
+        local hand, coating = argument:match("^([mo]h)%s+(%S+)$")
         if hand and coating and ns.Coatings:SetSelection(hand, coating) then return end
         ns.Coatings:PrintChoices()
     else

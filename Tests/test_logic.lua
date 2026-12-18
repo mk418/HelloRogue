@@ -147,6 +147,10 @@ expect(ns.ActionBar.MacroFor({ name = "Sprint", noStartAttack = true }) == "#sho
 state.items[8927] = 3
 expect(ns.Coatings:FindItem("instant", 16) == 8927, "coatings should choose the highest bagged poison rank")
 expect(ns.Coatings:Macro("mh") == "#showtooltip item:8927\n/use item:8927\n/use 16", "main-hand coating macro should target slot 16")
+state.items[3775], state.items[3776] = 1, 1
+expect(ns.Coatings:FindItem("crippling", 17) == 3776, "Crippling Poison II should be preferred over rank I")
+state.items[6951] = 1
+expect(ns.Coatings:FindItem("mind-numbing", 17) == 6951, "higher Mind-numbing ranks should be found")
 HelloRogueCharDB.mhCoating = "stone"
 state.mainSubtype, state.items[8927], state.items[12404] = "Swords", 0, 2
 expect(ns.Coatings:FindItem("stone", 16) == 12404, "blades should select a sharpening stone")
